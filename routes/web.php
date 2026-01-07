@@ -1,20 +1,26 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Http\Request;
 
-Route::get('/user/{id}', function ($id) {
+Route::prefix('contact')->name('contact.')->group(function () {
 
-    $users = [
-        ['id' => 1, 'name' => 'Trần Văn A', 'gender' => 'Nam'],
-        ['id' => 2, 'name' => 'Nguyễn Thị B', 'gender' => 'Nữ'],
-        ['id' => 3, 'name' => 'Lê Văn C', 'gender' => 'Nam'],
-    ];
+    // GET: hiển thị form
+    Route::get('/', function () {
+        return view('contact');
+    })->name('form');
 
-    $user = collect($users)->firstWhere('id', (int)$id);
+    // POST: xử lý form
+    Route::post('/', function (Request $request) {
 
-    if (!$user) {
-        abort(404, 'Người dùng không tồn tại');
-    }
+        $name = $request->name;
+        $email = $request->email;
 
-    return view('user', compact('user'));
+        return "
+            <h1>Thông tin đã gửi</h1>
+            <p>Tên: $name</p>
+            <p>Email: $email</p>
+        ";
+    })->name('submit');
+
 });
