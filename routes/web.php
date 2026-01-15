@@ -5,7 +5,7 @@ use App\Http\Controllers\RegistrationController;
 use App\Http\Controllers\DashboardController;
 
 Route::get('/', function () {
-    return view('welcome');
+    return redirect()->route('register.form');
 });
 
 // Registration routes
@@ -19,5 +19,6 @@ Route::get('/job-logs', [RegistrationController::class, 'showLogs'])->name('job-
 Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
 Route::get('/dashboard/stats', [DashboardController::class, 'stats'])->name('dashboard.stats');
 Route::post('/dashboard/clear-failed', [DashboardController::class, 'clearFailed'])->name('dashboard.clear-failed');
+Route::post('/dashboard/bulk-send', [DashboardController::class, 'bulkSend'])->name('dashboard.bulk-send');
 Route::post('/dashboard/retry/{id}', [DashboardController::class, 'retryFailed'])->name('dashboard.retry');
 Route::delete('/dashboard/delete-user/{email}', [DashboardController::class, 'deleteUser'])->name('dashboard.delete-user');

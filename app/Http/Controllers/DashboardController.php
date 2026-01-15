@@ -61,6 +61,43 @@ class DashboardController extends Controller
     }
 
     /**
+     * Bulk send emails to all users.
+     */
+    public function bulkSend()
+    {
+        $users = \App\Models\User::all();
+        $count = 0;
+
+        foreach ($users as $user) {
+            // Kiểm tra xem đã có log thành công chưa để tránh gửi trùng
+            $alreadySent = JobLog::where('email', $user->email)
+                ->where('job_name', \App\Jobs\SendWelcomeEmailJob::class)
+                ->where('status', 'success')
+                ->exists();
+
+            if (!$alreadySent) {
+                // Tạo log entry
+                JobLog::create([
+                    'job_name' => \App\Jobs\SendWelcomeEmailJob::class,
+                    'email' => $user->email,
+                    'status' => 'pending',
+                    'payload' => json_encode([
+                        'userName' => $user->name,
+                        'email' => $user->email,
+                    ]),
+                    'max_retries' => 3,
+                ]);
+
+                // Dispatch job
+                \App\Jobs\SendWelcomeEmailJob::dispatch($user->email, $user->name);
+                $count++;
+            }
+        }
+
+        return redirect()->back()->with('success', "Đã thêm {$count} công việc gửi mail vào hàng đợi.");
+    }
+
+    /**
      * Retry failed job.
      */
     public function retryFailed($id)

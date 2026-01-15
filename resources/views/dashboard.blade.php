@@ -254,6 +254,14 @@
         <div class="actions">
             <a href="/register" class="btn btn-primary">📝 Đăng Ký Mới</a>
             <a href="/job-logs" class="btn btn-secondary">📋 Xem Tất Cả Logs</a>
+            
+            <form method="POST" action="/dashboard/bulk-send" style="display: inline;">
+                @csrf
+                <button type="submit" class="btn btn-primary" style="background: #27ae60;">
+                    🚀 Gửi Bulk Email
+                </button>
+            </form>
+
             @if($failedCount > 0)
                 <form method="POST" action="/dashboard/clear-failed" style="display: inline;">
                     @csrf

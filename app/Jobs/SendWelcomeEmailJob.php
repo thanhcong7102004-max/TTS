@@ -39,22 +39,27 @@ class SendWelcomeEmailJob implements ShouldQueue
         $jobLog = null;
 
         try {
-            // Tạo log entry với trạng thái pending đầu tiên
-            $jobLog = JobLog::firstOrCreate(
-                [
+            // Tìm hoặc tạo log entry
+            // Ưu tiên tìm log đang ở trạng thái pending hoặc failed để cập nhật
+            $jobLog = JobLog::where('email', $this->email)
+                ->where('job_name', self::class)
+                ->whereIn('status', ['pending', 'failed', 'processing'])
+                ->latest()
+                ->first();
+
+            if (!$jobLog) {
+                $jobLog = JobLog::create([
                     'email' => $this->email,
                     'job_name' => self::class,
                     'status' => 'pending',
-                ],
-                [
                     'payload' => json_encode([
                         'userName' => $this->userName,
                         'email' => $this->email,
                     ]),
                     'retry_count' => 0,
                     'max_retries' => $this->maxTries() ?? 3,
-                ]
-            );
+                ]);
+            }
 
             // Cập nhật thành processing
             $jobLog->update([
@@ -62,6 +67,9 @@ class SendWelcomeEmailJob implements ShouldQueue
                 'started_at' => now(),
                 'retry_count' => $this->attempts(),
             ]);
+
+            // Giả lập xử lý nặng để thấy được timeout nếu cần (comment out)
+            // sleep(5); 
 
             // Gửi email
             Mail::to($this->email)->send(new WelcomeEmail($this->userName));
@@ -80,7 +88,7 @@ class SendWelcomeEmailJob implements ShouldQueue
             if ($jobLog) {
                 $jobLog->update([
                     'status' => 'failed',
-                    'error_message' => $e->getMessage() . "\n" . $e->getTraceAsString(),
+                    'error_message' => "❌ Lỗi: " . $e->getMessage(),
                     'retry_count' => $this->attempts(),
                     'max_retries' => $this->maxTries() ?? 3,
                     'completed_at' => now(),
@@ -89,7 +97,6 @@ class SendWelcomeEmailJob implements ShouldQueue
 
             \Log::error("❌ Failed to send email to {$this->email}. Attempt: {$this->attempts()}", [
                 'error' => $e->getMessage(),
-                'max_tries' => $this->maxTries(),
             ]);
 
             // Throw lại exception để Laravel xử lý retry
