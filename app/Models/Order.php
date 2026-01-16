@@ -20,6 +20,14 @@ class Order extends Model
         'customer_address',
         'total_amount',
         'status',
+        'payment_method',
+        'payment_status',
+        'transaction_id',
+        'transaction_date',
+        'vnp_bank_code',
+        'vnp_card_type',
+        'vnp_transaction_no',
+        'vnp_response_code',
     ];
 
     public function user()

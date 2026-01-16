@@ -5,10 +5,8 @@
 @section('content')
 <div class="row">
     <div class="col-md-6 mb-4">
-        @if($product->image)
-            <img src="{{ asset($product->image) }}" class="img-fluid rounded shadow-sm w-100" alt="{{ $product->name }}">
-        @endif
-        @if($product->thumbnail)
+        <img src="{{ $product->image_url }}" class="img-fluid rounded shadow-sm w-100" alt="{{ $product->name }}">
+        @if($product->thumbnail && file_exists(public_path($product->thumbnail)))
             <div class="mt-3">
                 <img src="{{ asset($product->thumbnail) }}" width="100" class="img-thumbnail" alt="">
             </div>

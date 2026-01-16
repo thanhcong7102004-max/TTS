@@ -8,9 +8,7 @@
     @foreach($posts as $post)
     <div class="col-md-4 mb-4">
         <div class="card h-100 shadow-sm">
-            @if($post->image)
-                <img src="{{ asset($post->image) }}" class="card-img-top" alt="{{ $post->name }}">
-            @endif
+            <img src="{{ $post->image_url }}" class="card-img-top" alt="{{ $post->name }}">
             <div class="card-body">
                 <h5 class="card-title fw-bold">{{ $post->name }}</h5>
                 <p class="card-text text-muted">{{ Str::limit($post->description, 120) }}</p>

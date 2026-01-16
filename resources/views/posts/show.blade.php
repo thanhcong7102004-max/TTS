@@ -17,9 +17,7 @@
             <h1 class="display-4 fw-bold mb-3">{{ $post->name }}</h1>
             <p class="text-muted"><i class="far fa-calendar-alt me-2"></i>Được đăng ngày {{ $post->published_at }}</p>
             
-            @if($post->image)
-                <img src="{{ asset($post->image) }}" class="img-fluid rounded mb-4 w-100" style="max-height: 500px; object-fit: cover;">
-            @endif
+            <img src="{{ $post->image_url }}" class="img-fluid rounded mb-4 w-100" style="max-height: 500px; object-fit: cover;">
             
             <div class="lead mb-4 fw-normal text-secondary">
                 {{ $post->description }}

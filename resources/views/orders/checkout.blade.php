@@ -28,6 +28,32 @@
                             <label class="form-label">Địa chỉ giao hàng</label>
                             <textarea name="address" class="form-control" rows="3" required placeholder="Nhập địa chỉ giao hàng của bạn"></textarea>
                         </div>
+
+                        <!-- Phương thức thanh toán -->
+                        <div class="col-md-12 mt-4">
+                            <label class="form-label fw-bold">Phương thức thanh toán</label>
+                            
+                            <div class="payment-methods">
+                                <!-- Thanh toán khi nhận hàng -->
+                                <div class="form-check mb-3">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="payment_direct" value="direct" checked>
+                                    <label class="form-check-label" for="payment_direct">
+                                        <strong>Thanh toán khi nhận hàng</strong>
+                                        <small class="d-block text-muted">Bạn sẽ thanh toán trực tiếp cho nhân viên giao hàng</small>
+                                    </label>
+                                </div>
+
+                                <!-- Thanh toán VNPay -->
+                                <div class="form-check">
+                                    <input class="form-check-input" type="radio" name="payment_method" id="payment_vnpay" value="vnpay">
+                                    <label class="form-check-label" for="payment_vnpay">
+                                        <strong>Thanh toán qua VNPay</strong>
+                                        <small class="d-block text-muted">Thanh toán bằng thẻ ngân hàng hoặc ví điện tử</small>
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
                         <div class="col-md-12 mt-4 text-center">
                             <button type="submit" class="btn btn-primary btn-lg rounded-pill px-5">Đặt hàng ngay</button>
                         </div>
@@ -61,4 +87,27 @@
         </div>
     </div>
 </div>
+
+<style>
+    .payment-methods {
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 1rem;
+        background-color: #f8f9fa;
+    }
+    
+    .form-check {
+        padding: 0.75rem;
+        border-radius: 6px;
+        transition: background-color 0.2s;
+    }
+    
+    .form-check:hover {
+        background-color: #e9ecef;
+    }
+    
+    .form-check-input:checked + .form-check-label {
+        color: #0d6efd;
+    }
+</style>
 @endsection

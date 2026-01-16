@@ -23,4 +23,12 @@ class Product extends Model
         'status',
         'published_at',
     ];
+
+    public function getImageUrlAttribute()
+    {
+        if ($this->image && file_exists(public_path($this->image))) {
+            return asset($this->image);
+        }
+        return "https://placehold.co/600x400?text=" . urlencode($this->name);
+    }
 }

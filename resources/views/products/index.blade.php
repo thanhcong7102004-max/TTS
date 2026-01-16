@@ -13,11 +13,7 @@
                     <span class="badge bg-danger">Giảm giá</span>
                 @endif
             </div>
-            @if($product->image)
-                <img src="{{ asset($product->image) }}" class="card-img-top" alt="{{ $product->name }}" style="height: 200px; object-fit: cover;">
-            @else
-                <div class="bg-light d-flex align-items-center justify-content-center" style="height: 200px;"><i class="fas fa-image fa-3x text-muted"></i></div>
-            @endif
+            <img src="{{ $product->image_url }}" class="card-img-top" alt="{{ $product->name }}" style="height: 200px; object-fit: cover;">
             <div class="card-body text-center">
                 <h5 class="card-title fw-bold text-truncate">{{ $product->name }}</h5>
                 <p class="card-text">

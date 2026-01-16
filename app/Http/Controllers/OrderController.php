@@ -60,6 +60,7 @@ class OrderController extends Controller
             'email' => 'required|email',
             'phone' => 'required|string',
             'address' => 'required|string',
+            'payment_method' => 'required|in:direct,vnpay',
         ]);
 
         $dbCart = CartItem::where('user_id', Auth::id())->with('product')->get();
@@ -81,7 +82,9 @@ class OrderController extends Controller
             'customer_phone' => $request->phone,
             'customer_address' => $request->address,
             'total_amount' => $total,
-            'status' => 'pending'
+            'status' => 'pending',
+            'payment_method' => $request->payment_method,
+            'payment_status' => 'pending',
         ]);
 
         foreach($dbCart as $item) {
@@ -97,27 +100,29 @@ class OrderController extends Controller
             $item->product->decrement('quantity', $item->quantity);
         }
 
-        // Clear DB cart
-        CartItem::where('user_id', Auth::id())->delete();
-
-        // Send Email
-        try {
-            // To Customer (Email from form)
-            Mail::to($request->email)->send(new OrderPlaced($order));
+        // Clear DB cart only for direct payment. 
+        // For VNPay, we clear it only after successful payment return.
+        if ($request->payment_method === 'direct') {
+            CartItem::where('user_id', Auth::id())->delete();
+            $order->update(['status' => 'completed', 'payment_status' => 'completed']);
             
-            // To specific recipient requested
-            Mail::to('jjjooo2747x@gmail.com')->send(new OrderPlaced($order));
-            
-            // To site admin
-            $admin = User::whereHas('roles', function($q){ $q->where('name', 'admin'); })->first();
-            if ($admin) {
-                Mail::to($admin->email)->send(new OrderPlaced($order));
+            try {
+                Mail::to($request->email)->send(new OrderPlaced($order));
+                
+                Mail::to('jjjooo2747x@gmail.com')->send(new OrderPlaced($order));
+                
+                $admin = User::whereHas('roles', function($q){ $q->where('name', 'admin'); })->first();
+                if ($admin) {
+                    Mail::to($admin->email)->send(new OrderPlaced($order));
+                }
+            } catch (\Exception $e) {
+                // Log error if needed
             }
 
-        } catch (\Exception $e) {
-            // Log error if needed: \Log::error("Mail failed: " . $e->getMessage());
+            return redirect()->route('orders.history')->with('success', 'Đơn hàng của bạn đã được đặt thành công!');
         }
-
-        return redirect()->route('orders.history')->with('success', 'Đơn hàng của bạn đã được đặt thành công!');
+        
+        // Nếu là thanh toán VNPay, hiển thị trang thanh toán
+        return view('payments.vnpay', compact('order'));
     }
 }
