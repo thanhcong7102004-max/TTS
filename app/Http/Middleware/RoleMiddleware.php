@@ -29,6 +29,11 @@ class RoleMiddleware
 
         $allowed = array_map('trim', explode(',', $roles));
 
+        // Admin luôn có quyền truy cập tất cả
+        if ($user->isAdmin()) {
+            return $next($request);
+        }
+
         if (!in_array($user->role, $allowed, true)) {
             abort(403, 'Bạn không có quyền truy cập vào chức năng này.');
         }

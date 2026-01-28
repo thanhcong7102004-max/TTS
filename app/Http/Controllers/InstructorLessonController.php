@@ -13,19 +13,29 @@ use Illuminate\View\View;
 
 class InstructorLessonController extends Controller
 {
+    protected function checkOwnership(Course $course)
+    {
+        if (auth()->user()->role !== 'admin' && $course->instructor_id !== auth()->id()) {
+            abort(403, 'Bạn không có quyền quản lý khóa học này.');
+        }
+    }
+
     public function index(Course $course): View
     {
+        $this->checkOwnership($course);
         $lessons = $course->lessons()->orderBy('position')->get();
         return view('instructor.lessons.index', compact('course','lessons'));
     }
 
     public function create(Course $course): View
     {
+        $this->checkOwnership($course);
         return view('instructor.lessons.create', compact('course'));
     }
 
     public function store(StoreLessonRequest $request, Course $course): RedirectResponse
     {
+        $this->checkOwnership($course);
         $data = $request->validated();
 
         if ($request->hasFile('video')) {
@@ -43,11 +53,13 @@ class InstructorLessonController extends Controller
 
     public function edit(Course $course, Lesson $lesson): View
     {
+        $this->checkOwnership($course);
         return view('instructor.lessons.edit', compact('course','lesson'));
     }
 
     public function update(UpdateLessonRequest $request, Course $course, Lesson $lesson): RedirectResponse
     {
+        $this->checkOwnership($course);
         $data = $request->validated();
 
         if ($request->hasFile('video')) {
@@ -64,6 +76,7 @@ class InstructorLessonController extends Controller
 
     public function destroy(Course $course, Lesson $lesson): RedirectResponse
     {
+        $this->checkOwnership($course);
         // shift positions
         $pos = $lesson->position;
         if ($lesson->video_path) {
@@ -77,6 +90,7 @@ class InstructorLessonController extends Controller
 
     public function moveUp(Course $course, Lesson $lesson): RedirectResponse
     {
+        $this->checkOwnership($course);
         $prev = Lesson::where('course_id', $course->id)->where('position', '<', $lesson->position)->orderBy('position', 'desc')->first();
         if ($prev) {
             $tmp = $prev->position;
@@ -90,6 +104,7 @@ class InstructorLessonController extends Controller
 
     public function moveDown(Course $course, Lesson $lesson): RedirectResponse
     {
+        $this->checkOwnership($course);
         $next = Lesson::where('course_id', $course->id)->where('position', '>', $lesson->position)->orderBy('position', 'asc')->first();
         if ($next) {
             $tmp = $next->position;

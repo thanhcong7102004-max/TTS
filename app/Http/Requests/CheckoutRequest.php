@@ -14,7 +14,7 @@ class CheckoutRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'payment_method' => ['required','in:cod,fake'],
+            'payment_method' => ['required','in:cod,vnpay'],
         ];
     }
 }

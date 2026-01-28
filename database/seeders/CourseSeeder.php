@@ -14,17 +14,18 @@ class CourseSeeder extends Seeder
         $instructors = User::where('role', User::ROLE_INSTRUCTOR)->get();
         $categories = \App\Models\Category::all();
 
+        // Prices are in VND (whole numbers, no decimals)
         $courses = [
-            ['title' => 'Nền Tảng Laravel', 'price' => 29.99, 'sale_price' => 19.99],
-            ['title' => 'PHP Nâng Cao', 'price' => 39.99, 'sale_price' => 29.99],
-            ['title' => 'Thành Thạo React.js', 'price' => 34.99, 'sale_price' => 24.99],
-            ['title' => 'Cơ Bản Vue.js', 'price' => 29.99, 'sale_price' => 19.99],
-            ['title' => 'Python cho Khoa Học Dữ Liệu', 'price' => 44.99, 'sale_price' => 34.99],
-            ['title' => 'Học Máy 101', 'price' => 49.99, 'sale_price' => 39.99],
-            ['title' => 'Nguyên Tắc Thiết Kế UI', 'price' => 24.99, 'sale_price' => 14.99],
-            ['title' => 'Docker & Kubernetes', 'price' => 39.99, 'sale_price' => 29.99],
-            ['title' => 'Giải Pháp Cloud AWS', 'price' => 54.99, 'sale_price' => 44.99],
-            ['title' => 'Hướng Dẫn JavaScript Hoàn Chỉnh', 'price' => 34.99, 'sale_price' => 24.99],
+            ['title' => 'Nền Tảng Laravel', 'price' => 299000, 'sale_price' => 199000],
+            ['title' => 'PHP Nâng Cao', 'price' => 399000, 'sale_price' => 299000],
+            ['title' => 'Thành Thạo React.js', 'price' => 349000, 'sale_price' => 249000],
+            ['title' => 'Cơ Bản Vue.js', 'price' => 299000, 'sale_price' => 199000],
+            ['title' => 'Python cho Khoa Học Dữ Liệu', 'price' => 449000, 'sale_price' => 349000],
+            ['title' => 'Học Máy 101', 'price' => 499000, 'sale_price' => 399000],
+            ['title' => 'Nguyên Tắc Thiết Kế UI', 'price' => 249000, 'sale_price' => 149000],
+            ['title' => 'Docker & Kubernetes', 'price' => 399000, 'sale_price' => 299000],
+            ['title' => 'Giải Pháp Cloud AWS', 'price' => 549000, 'sale_price' => 449000],
+            ['title' => 'Hướng Dẫn JavaScript Hoàn Chỉnh', 'price' => 349000, 'sale_price' => 249000],
         ];
 
         foreach ($courses as $index => $courseData) {

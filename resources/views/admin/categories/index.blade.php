@@ -1,64 +1,85 @@
-@extends('layouts.app')
+@extends('layouts.admin')
+
+@section('title', 'Quản lý danh mục')
 
 @section('content')
-<div class="container py-4">
-    <div class="d-flex justify-content-between align-items-center mb-4">
-        <h1 class="h3 mb-0">Quản Lý Danh Mục</h1>
-        <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">
-            <i class="fas fa-plus me-1"></i> Thêm Danh Mục Mới
-        </a>
+<!-- Page Header -->
+<div class="page-header">
+    <div>
+        <h1 class="page-title">Quản Lý Danh Mục</h1>
+        <p class="page-subtitle">Quản lý tất cả danh mục khóa học trong hệ thống</p>
     </div>
+    <a href="{{ route('admin.categories.create') }}" class="btn btn-primary">
+        <i class="fas fa-plus me-2"></i>Thêm Danh Mục
+    </a>
+</div>
 
-    @if(session('success'))
-        <div class="alert alert-success alert-dismissible fade show">
-            {{ session('success') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-    @if(session('error'))
-        <div class="alert alert-danger alert-dismissible fade show">
-            {{ session('error') }}
-            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
-        </div>
-    @endif
-
-    <div class="card shadow-sm">
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
+<!-- Categories Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0"><i class="fas fa-folder me-2 text-primary"></i>Danh Sách Danh Mục</h5>
+        <span class="badge bg-primary">{{ $categories->total() ?? $categories->count() }} danh mục</span>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th width="80">ID</th>
+                    <th>Tên danh mục</th>
+                    <th>Slug</th>
+                    <th>Số khóa học</th>
+                    <th class="text-end">Hành động</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($categories as $category)
                     <tr>
-                        <th>ID</th>
-                        <th>Tên danh mục</th>
-                        <th>Slug</th>
-                        <th class="text-end">Hành động</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @foreach($categories as $category)
-                        <tr>
-                            <td>{{ $category->id }}</td>
-                            <td class="fw-bold">{{ $category->name }}</td>
-                            <td><code class="text-muted">{{ $category->slug }}</code></td>
-                            <td class="text-end">
+                        <td><span class="fw-semibold">#{{ $category->id }}</span></td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <div class="stats-icon primary me-3" style="width: 40px; height: 40px; font-size: 16px;">
+                                    <i class="fas fa-folder"></i>
+                                </div>
+                                <span class="fw-semibold">{{ $category->name }}</span>
+                            </div>
+                        </td>
+                        <td><code class="text-muted bg-light px-2 py-1 rounded">{{ $category->slug }}</code></td>
+                        <td>
+                            <span class="badge bg-info">{{ $category->courses_count ?? 0 }} khóa học</span>
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
                                 <a href="{{ route('admin.categories.edit', $category) }}" class="btn btn-sm btn-outline-primary" title="Chỉnh sửa">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline-block" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
+                                <form action="{{ route('admin.categories.destroy', $category) }}" method="POST" class="d-inline" onsubmit="return confirm('Bạn có chắc chắn muốn xóa danh mục này?');">
                                     @csrf
                                     @method('DELETE')
                                     <button class="btn btn-sm btn-outline-danger" title="Xóa">
                                         <i class="fas fa-trash"></i>
                                     </button>
                                 </form>
-                            </td>
-                        </tr>
-                    @endforeach
-                </tbody>
-            </table>
-        </div>
-        <div class="card-footer bg-white text-center">
-            {{ $categories->withQueryString()->links() }}
-        </div>
+                            </div>
+                        </td>
+                    </tr>
+                @empty
+                    <tr>
+                        <td colspan="5" class="text-center py-5 text-muted">
+                            <i class="fas fa-folder-open fa-3x mb-3 d-block"></i>
+                            <p class="mb-2">Chưa có danh mục nào</p>
+                            <a href="{{ route('admin.categories.create') }}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-plus me-1"></i>Thêm danh mục đầu tiên
+                            </a>
+                        </td>
+                    </tr>
+                @endforelse
+            </tbody>
+        </table>
     </div>
+    @if($categories->hasPages())
+    <div class="card-footer bg-transparent d-flex justify-content-center">
+        {{ $categories->withQueryString()->links() }}
+    </div>
+    @endif
 </div>
 @endsection

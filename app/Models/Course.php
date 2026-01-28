@@ -24,6 +24,7 @@ class Course extends Model
     ];
 
     public const STATUS_DRAFT = 'draft';
+    public const STATUS_PENDING = 'pending';
     public const STATUS_PUBLISHED = 'published';
 
     protected static function booted()

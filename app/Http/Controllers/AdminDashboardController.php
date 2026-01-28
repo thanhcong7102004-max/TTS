@@ -14,7 +14,7 @@ class AdminDashboardController extends Controller
         $totalUsers = User::count();
         $totalCourses = Course::count();
         $totalOrders = Order::count();
-        $totalRevenue = Order::where('status', 'completed')->sum('total_price');
+        $totalRevenue = Order::whereIn('status', ['completed', 'delivered'])->sum('total_price');
         
         $recentOrders = Order::with('user')->latest()->limit(10)->get();
         $topCourses = Course::withCount('students')->latest('students_count')->limit(5)->get();

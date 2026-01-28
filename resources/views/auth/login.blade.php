@@ -1,59 +1,102 @@
 @extends('layouts.app')
 
+@push('styles')
+<style>
+    .auth-page { min-height:70vh; display:flex; align-items:center; justify-content:center; padding:32px 12px; background: linear-gradient(180deg, #f6fff7 0%, #eefef1 100%); background-attachment: fixed; }
+
+    .auth-page::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'><g fill='%23124727' fill-opacity='0.03'><rect width='40' height='40'/><rect x='40' y='40' width='40' height='40'/></g></svg>");
+        background-repeat: repeat;
+        pointer-events: none;
+    }
+
+    .auth-page .login-card {
+        width: 420px;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(9,38,20,0.12);
+        background: #ffffff;
+        margin: 0 auto;
+    }
+
+    .auth-page .auth-header {
+        height: 160px;
+        background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-hover) 100%);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 8px;
+        text-align: center;
+        padding: 18px 16px;
+    }
+
+    .auth-header .brand-icon { width:64px; height:64px; display:flex; align-items:center; justify-content:center; background: rgba(255,255,255,0.12); border-radius:12px; }
+    .auth-header h3 { margin:0; font-size:20px; font-weight:700; }
+    .auth-header p { margin:0; font-size:13px; opacity:0.95; }
+
+    .auth-page .auth-body { padding: 22px; }
+    .auth-page .form-group { margin-bottom:14px; }
+    .auth-page .input-with-icon { position:relative; }
+    .auth-page .input-with-icon .icon { position:absolute; left:12px; top:50%; transform:translateY(-50%); color:#94b99c; }
+    .auth-page .input-with-icon input { padding-left:42px; height:46px; border-radius:10px; border:1px solid #eef5ec; background:#fbfffb; }
+
+    .auth-page .form-check { display:flex; align-items:center; gap:8px; }
+
+    .auth-page .btn-gradient { background: linear-gradient(90deg, var(--primary-color), var(--primary-hover)); color: white; border: none; border-radius:10px; padding:12px 18px; font-weight:700; }
+
+    .auth-page .auth-footer { padding:14px 22px 22px; text-align:center; font-size:13px; }
+
+    @media (max-width: 520px) {
+        .auth-page .login-card { width: 92%; }
+        .auth-page .auth-header { height:140px; }
+    }
+</style>
+@endpush
+
 @section('content')
-<div class="row justify-content-center align-items-center" style="min-height: 70vh;">
-    <div class="col-md-5">
-        <div class="card border-0 shadow-lg" style="border-radius: 12px; overflow: hidden;">
-            <div class="card-body p-4 p-lg-5">
-                <div class="text-center mb-4">
-                    <i class="fas fa-graduation-cap text-primary fs-1 mb-3"></i>
-                    <h3 class="fw-bold">Chào mừng trở lại!</h3>
-                    <p class="text-muted small">Đăng nhập để tiếp tục hành trình học tập của bạn</p>
-                </div>
-                
-                <form method="POST" action="">
+<div class="auth-page" style="position:relative;">
+    <div style="display:flex; align-items:center; justify-content:center; padding:48px 12px;">
+        <div class="login-card">
+            <div class="auth-header">
+                <div class="brand-icon"><i class="fas fa-book-open fa-lg"></i></div>
+                <h3>Chào Mừng Trở Lại!</h3>
+                <p>Đăng nhập để tiếp tục hành trình của bạn</p>
+            </div>
+
+            <div class="auth-body">
+                <form method="POST" action="{{ route('login') }}">
                     @csrf
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Tên đăng nhập</label>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="far fa-user text-muted"></i></span>
-                            <input type="text" name="name" value="{{ old('name', 'admin') }}" class="form-control bg-light border-start-0 @error('name') is-invalid @enderror" placeholder="Nhập tên đăng nhập" required>
-                        </div>
+                    <div class="form-group input-with-icon">
+                        <span class="icon"><i class="fas fa-user"></i></span>
+                        <input type="text" name="name" value="{{ old('name', 'admin') }}" class="form-control" placeholder="Email hoặc Tên đăng nhập" required>
                         @error('name')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                     </div>
-                    
-                    <div class="mb-4">
-                        <div class="d-flex justify-content-between">
-                            <label class="form-label fw-bold">Mật khẩu</label>
-                            <a href="#" class="small text-decoration-none">Quên mật khẩu?</a>
-                        </div>
-                        <div class="input-group">
-                            <span class="input-group-text bg-light border-end-0"><i class="fas fa-lock text-muted"></i></span>
-                            <input type="password" name="password" value="1234" class="form-control bg-light border-start-0 @error('password') is-invalid @enderror" placeholder="••••••••" required>
-                        </div>
+
+                    <div class="form-group input-with-icon">
+                        <span class="icon"><i class="fas fa-lock"></i></span>
+                        <input type="password" name="password" class="form-control" placeholder="Mật khẩu" required>
                         @error('password')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
                     </div>
-                    
-                    <div class="mb-4 form-check d-flex justify-content-between align-items-center">
-                        <div>
+
+                    <div class="d-flex align-items-center justify-content-between mb-3">
+                        <div class="form-check">
                             <input type="checkbox" name="remember" class="form-check-input" id="remember">
-                            <label class="form-check-label small" for="remember">Duy trì đăng nhập</label>
+                            <label class="form-check-label small" for="remember">Ghi nhớ đăng nhập</label>
                         </div>
+                        <a href="#" class="small" style="color:var(--primary-color);">Quên mật khẩu?</a>
                     </div>
-                    
-                    <button type="submit" class="btn btn-primary w-100 py-2 fw-bold text-white">Đăng nhập</button>
-                    
-                    <div class="text-center mt-4">
-                        <p class="mb-0 small">Hoặc đăng nhập với</p>
-                        <div class="d-flex justify-content-center gap-3 mt-3">
-                            <button type="button" class="btn btn-outline-secondary btn-sm px-4"><i class="fab fa-google text-danger me-2"></i>Google</button>
-                            <button type="button" class="btn btn-outline-secondary btn-sm px-4"><i class="fab fa-facebook text-primary me-2"></i>Facebook</button>
-                        </div>
+
+                    <button type="submit" class="btn-gradient w-100">Đăng Nhập</button>
+
+                    <div class="auth-footer">
+                        <div class="small">Chưa có tài khoản? <a href="{{ route('register.form') }}" class="fw-bold" style="color:var(--primary-color);">Đăng ký ngay</a></div>
                     </div>
                 </form>
-            </div>
-            <div class="card-footer bg-light border-0 py-3 text-center">
-                <p class="mb-0 small">Chưa có tài khoản? <a href="{{ route('register.form') }}" class="fw-bold text-decoration-none">Đăng ký ngay</a></p>
             </div>
         </div>
     </div>

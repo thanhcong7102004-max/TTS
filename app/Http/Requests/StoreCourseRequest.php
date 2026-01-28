@@ -8,7 +8,8 @@ class StoreCourseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->isAdmin();
+        $user = auth()->user();
+        return $user && ($user->isAdmin() || $user->isInstructor());
     }
 
     public function rules(): array
@@ -16,8 +17,8 @@ class StoreCourseRequest extends FormRequest
         return [
             'title' => ['required','string','max:255','unique:courses,title'],
             'thumbnail' => ['nullable','image','max:2048'],
-            'price' => ['required','numeric','min:0'],
-            'sale_price' => ['nullable','numeric','min:0'],
+            'price' => ['required','integer','min:0'],
+            'discount_percent' => ['nullable','integer','between:0,100'],
             'short_description' => ['nullable','string','max:500'],
             'content' => ['nullable','string'],
             'status' => ['required','in:draft,published'],

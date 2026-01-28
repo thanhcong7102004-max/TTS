@@ -34,12 +34,38 @@
                                 @endforeach
                             </div>
                         </td>
-                        <td><strong>${{ number_format($order->total_price, 2) }}</strong></td>
-                        <td>{{ ucfirst($order->payment_method) }}</td>
+                        <td><strong>{{ (int) $order->total_price }} VND</strong></td>
                         <td>
-                            <span class="badge bg-{{ $order->status === 'completed' ? 'success' : ($order->status === 'pending' ? 'warning' : 'danger') }}">
-                                {{ ucfirst($order->status) }}
-                            </span>
+                            @if($order->payment_method === 'cod' && in_array($order->status, ['awaiting', 'pending']))
+                                <form action="{{ route('orders.change-payment-method', $order->id) }}" method="POST">
+                                    @csrf
+                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                        <i class="fas fa-credit-card me-1"></i> Chuyển sang VNPay
+                                    </button>
+                                </form>
+                            @else
+                                {{ ucfirst($order->payment_method) }}
+                            @endif
+                        </td>
+                        <td>
+                            @switch($order->status)
+                                @case('awaiting')
+                                    <span class="badge bg-secondary">Chờ xác nhận</span>
+                                    @break
+                                @case('pending')
+                                    <span class="badge bg-warning">Chờ xử lý</span>
+                                    @break
+                                @case('shipping')
+                                    <span class="badge bg-info">Đang giao hàng</span>
+                                    @break
+                                @case('delivered')
+                                @case('completed')
+                                    <span class="badge bg-success">Hoàn Tất</span>
+                                    @break
+                                @case('cancelled')
+                                @default
+                                    <span class="badge bg-danger">Hủy</span>
+                            @endswitch
                         </td>
                     </tr>
                 @empty

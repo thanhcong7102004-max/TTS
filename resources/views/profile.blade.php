@@ -136,11 +136,26 @@
                                 <td>#{{ $order->id }}</td>
                                 <td>{{ $order->created_at->format('d/m/Y H:i') }}</td>
                                 <td>{{ $order->items()->count() }} khóa học</td>
-                                <td>{{ number_format($order->total_price, 0) }}đ</td>
+                                <td>{{ (int) $order->total_price }} VND</td>
                                 <td>
-                                    <span class="badge bg-{{ $order->status === 'completed' ? 'success' : ($order->status === 'pending' ? 'warning' : 'danger') }}">
-                                        {{ $order->status === 'completed' ? 'Hoàn Tất' : ($order->status === 'pending' ? 'Chờ Xử Lý' : 'Hủy') }}
-                                    </span>
+                                    @switch($order->status)
+                                        @case('awaiting')
+                                            <span class="badge bg-secondary">Chờ xác nhận</span>
+                                            @break
+                                        @case('pending')
+                                            <span class="badge bg-warning">Chờ xử lý</span>
+                                            @break
+                                        @case('shipping')
+                                            <span class="badge bg-info">Đang giao hàng</span>
+                                            @break
+                                        @case('delivered')
+                                        @case('completed')
+                                            <span class="badge bg-success">Hoàn Tất</span>
+                                            @break
+                                        @case('cancelled')
+                                        @default
+                                            <span class="badge bg-danger">Hủy</span>
+                                    @endswitch
                                 </td>
                             </tr>
                         @empty

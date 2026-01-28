@@ -36,7 +36,6 @@ class LearningController extends Controller
         }
 
         // 3. Load progress data
-
         $lesson_progress = DB::table('lesson_user')
             ->where('user_id', $user->id)
             ->whereIn('lesson_id', $lessons->pluck('id')->toArray())
@@ -49,7 +48,53 @@ class LearningController extends Controller
         // Current lesson progress time
         $currentTime = $lesson_progress[$lesson->id]->current_time ?? 0;
 
-        return view('learn', compact('course', 'lessons', 'lesson', 'completed', 'currentTime'));
+        // 4. Load Quiz Questions if any
+        $lesson->load(['questions.options']);
+        $quizResult = \App\Models\QuizResult::where('user_id', $user->id)
+            ->where('lesson_id', $lesson->id)
+            ->latest()
+            ->first();
+
+        return view('learn', compact('course', 'lessons', 'lesson', 'completed', 'currentTime', 'quizResult'));
+    }
+
+    public function submitQuiz(Request $request, Course $course, Lesson $lesson)
+    {
+        $user = Auth::user();
+        $answers = $request->input('answers', []); // question_id => option_id
+        
+        $questions = $lesson->questions()->with('options')->get();
+        $score = 0;
+        $totalQuestions = $questions->count();
+
+        if ($totalQuestions === 0) {
+            return back()->with('error', 'Không có câu hỏi nào cho bài học này.');
+        }
+
+        foreach ($questions as $question) {
+            $correctOption = $question->options->where('is_correct', true)->first();
+            if (isset($answers[$question->id]) && $answers[$question->id] == $correctOption->id) {
+                $score++;
+            }
+        }
+
+        \App\Models\QuizResult::create([
+            'user_id' => $user->id,
+            'lesson_id' => $lesson->id,
+            'score' => $score,
+            'total_questions' => $totalQuestions,
+        ]);
+
+        // If score is 100%, mark lesson as completed
+        if ($score === $totalQuestions) {
+            $now = Carbon::now();
+            DB::table('lesson_user')->updateOrInsert(
+                ['user_id' => $user->id, 'lesson_id' => $lesson->id],
+                ['completed_at' => $now, 'updated_at' => now(), 'created_at' => now()]
+            );
+        }
+
+        return back()->with('status', "Bạn đã hoàn thành bài kiểm tra với số điểm $score/$totalQuestions.");
     }
 
     public function saveProgress(Request $request, Course $course, Lesson $lesson)

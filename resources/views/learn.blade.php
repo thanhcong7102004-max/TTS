@@ -19,42 +19,13 @@
             <div class="card border-0 shadow-sm overflow-hidden mb-4 rounded-4">
                 <div class="card-body p-0">
                     @if($lesson)
-                        <div class="ratio ratio-16x9 bg-black">
-                            @php
-                                $video_path = $lesson->video_path;
-                                $isYouTube = str_contains($video_path, 'youtube.com') || str_contains($video_path, 'youtu.be');
-                                $isVimeo = str_contains($video_path, 'vimeo.com');
-                                $vimeo_id = '';
-                                if ($isVimeo && preg_match('/vimeo\.com\/(?:video\/)?([0-9]+)/', $video_path, $matches)) {
-                                    $vimeo_id = $matches[1];
-                                }
-                            @endphp
-
-                            @if($isYouTube)
-                                @php
-                                    $video_id = '';
-                                    if (preg_match('%(?:youtube(?:-nocookie)?\.com/(?:[^/]+/.+/|(?:v|e(?:mbed)?)/|.*[?&]v=)|youtu\.be/)([^"&?/ ]{11})%i', $video_path, $match)) {
-                                        $video_id = $match[1];
-                                    }
-                                @endphp
-                                @if($video_id)
-                                    <div id="player"></div>
-                                @else
-                                    <div class="p-5 text-center text-white">Lỗi đường dẫn Video YouTube</div>
-                                @endif
-                            @elseif($isVimeo && $vimeo_id)
-                                <div id="vimeo-player" data-vimeo-id="{{ $vimeo_id }}"></div>
-                            @else
-                                <video id="lesson-video" controls autoplay class="w-100 h-100">
-                                    <source src="{{ str_starts_with($video_path, 'http') ? $video_path : asset('storage/' . $video_path) }}" type="video/mp4">
-                                    Your browser does not support the video tag.
-                                </video>
-                            @endif
-                        </div>
+                        @include('components.video-player', ['videoPath' => $lesson->video_path ?? ''])
                     @else
-                        <div class="p-5 text-center bg-light">
-                            <i class="fas fa-video-slash fa-4x text-muted opacity-25 mb-3"></i>
-                            <h4>Không tìm thấy bài học</h4>
+                        <div style="aspect-ratio: 16/9; background: #000; display: flex; align-items: center; justify-content: center; border-radius: 16px;">
+                            <div style="text-align: center; color: white;">
+                                <i class="fas fa-video-slash" style="font-size: 48px; opacity: 0.5; margin-bottom: 12px;"></i>
+                                <h4>Không tìm thấy bài học</h4>
+                            </div>
                         </div>
                     @endif
                 </div>
@@ -77,12 +48,57 @@
                 @endif
             </div>
 
-            <div class="card border-0 shadow-sm rounded-4">
+            <div class="card border-0 shadow-sm rounded-4 mb-4">
                 <div class="card-body p-4">
                     <h5 class="fw-bold mb-3">Giới thiệu bài học</h5>
-                    <p class="text-secondary">Trong bài học này, chúng ta sẽ tìm hiểu về cách sử dụng công cụ một cách hiệu quả nhất. Đây là kiến thức quan trọng làm nền tảng cho các phần tiếp theo của khóa học.</p>
+                    <p class="text-secondary">{!! nl2br(e($lesson->content ?? 'Trong bài học này, chúng ta sẽ tìm hiểu về cách sử dụng công cụ một cách hiệu quả nhất.')) !!}</p>
                 </div>
             </div>
+
+            @if($lesson->questions->count() > 0)
+                <div class="card border-0 shadow-sm rounded-4 mb-4" id="quiz-section">
+                    <div class="card-header bg-white border-0 pt-4 px-4">
+                        <h5 class="fw-bold mb-0 text-primary">
+                            <i class="fas fa-question-circle me-2"></i> Bài kiểm tra kiến thức
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        @if($quizResult)
+                            <div class="alert {{ $quizResult->score == $quizResult->total_questions ? 'alert-success' : 'alert-warning' }} d-flex align-items-center rounded-3">
+                                <i class="fas {{ $quizResult->score == $quizResult->total_questions ? 'fa-trophy' : 'fa-info-circle' }} me-3 fs-4"></i>
+                                <div>
+                                    <span class="fw-bold">Kết quả gần nhất:</span> {{ $quizResult->score }}/{{ $quizResult->total_questions }} câu đúng.
+                                    @if($quizResult->score == $quizResult->total_questions)
+                                        <p class="mb-0 small text-success">Xuất sắc! Bạn đã nắm vững kiến thức bài học này.</p>
+                                    @else
+                                        <p class="mb-0 small">Bạn có thể thử lại để đạt điểm tuyệt đối.</p>
+                                    @endif
+                                </div>
+                            </div>
+                        @endif
+
+                        <form action="{{ route('learn.quiz.submit', ['course' => $course->id, 'lesson' => $lesson->id]) }}" method="POST">
+                            @csrf
+                            @foreach($lesson->questions as $i => $question)
+                                <div class="mb-4 p-3 border rounded-3 bg-light">
+                                    <p class="fw-bold mb-3">Câu {{ $i + 1 }}: {{ $question->question_text }}</p>
+                                    @foreach($question->options as $option)
+                                        <div class="form-check custom-radio mb-2">
+                                            <input class="form-check-input" type="radio" name="answers[{{ $question->id }}]" value="{{ $option->id }}" id="option{{ $option->id }}" required>
+                                            <label class="form-check-label w-100" for="option{{ $option->id }}">
+                                                {{ $option->option_text }}
+                                            </label>
+                                        </div>
+                                    @endforeach
+                                </div>
+                            @endforeach
+                            <button type="submit" class="btn btn-primary px-4 py-2 fw-bold w-100 rounded-3 shadow-sm">
+                                <i class="fas fa-paper-plane me-2"></i> Gửi kết quả bài thi
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            @endif
         </div>
 
         <!-- Sidebar: Lessons list -->

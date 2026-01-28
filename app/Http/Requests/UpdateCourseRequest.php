@@ -9,7 +9,12 @@ class UpdateCourseRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->check() && auth()->user()->isAdmin();
+        $user = auth()->user();
+        if (!$user) return false;
+        if ($user->isAdmin()) return true;
+        
+        $course = $this->route('course');
+        return $user->isInstructor() && $course && $course->instructor_id === $user->id;
     }
 
     public function rules(): array
@@ -20,8 +25,8 @@ class UpdateCourseRequest extends FormRequest
         return [
             'title' => ['required','string','max:255', Rule::unique('courses','title')->ignore($ignore)],
             'thumbnail' => ['nullable','image','max:2048'],
-            'price' => ['required','numeric','min:0'],
-            'sale_price' => ['nullable','numeric','min:0'],
+            'price' => ['required','integer','min:0'],
+            'discount_percent' => ['nullable','integer','between:0,100'],
             'short_description' => ['nullable','string','max:500'],
             'content' => ['nullable','string'],
             'status' => ['required','in:draft,published'],

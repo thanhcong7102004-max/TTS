@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Models\CartItem;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
@@ -40,6 +41,7 @@ class AuthController extends Controller
         ]);
 
         Auth::login($user);
+        $this->syncCart($user);
 
         return $this->redirectByRole($user);
     }
@@ -51,22 +53,31 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
-        $credentials = $request->validate([
+        $request->validate([
             'name' => 'required|string',
             'password' => 'required|string',
         ], [
-            'name.required' => 'Vui lòng nhập tên đăng nhập',
+            'name.required' => 'Vui lòng nhập email hoặc tên đăng nhập',
             'password.required' => 'Vui lòng nhập mật khẩu',
         ]);
 
+        // Check if the input 'name' is an email or a username
+        $loginField = filter_var($request->name, FILTER_VALIDATE_EMAIL) ? 'email' : 'name';
+
+        $credentials = [
+            $loginField => $request->name,
+            'password' => $request->password,
+        ];
+
         if (!Auth::attempt($credentials, $request->boolean('remember')))
         {
-            return back()->withErrors(['name' => 'Tên đăng nhập hoặc mật khẩu không chính xác'])->withInput();
+            return back()->withErrors(['name' => 'Tên đăng nhập / Email hoặc mật khẩu không chính xác'])->withInput();
         }
 
         $request->session()->regenerate();
 
         $user = Auth::user();
+        $this->syncCart($user);
 
         if ($user->status !== User::STATUS_ACTIVE) {
             Auth::logout();
@@ -74,6 +85,18 @@ class AuthController extends Controller
         }
 
         return $this->redirectByRole($user);
+    }
+
+    private function syncCart($user)
+    {
+        $sessionCart = session('cart', []);
+        foreach ($sessionCart as $courseId) {
+            CartItem::updateOrCreate([
+                'user_id' => $user->id,
+                'course_id' => $courseId,
+            ]);
+        }
+        session()->forget('cart');
     }
 
     public function logout(Request $request)
